@@ -31,6 +31,8 @@ import {
   type Settings,
 } from "../types";
 import Dialog from "../components/Dialog";
+import CameraPreview from "../components/CameraPreview";
+import GestureGuide, { guideWidthBounds } from "../components/GestureGuide";
 
 const modes: {
   id: Mode;
@@ -100,6 +102,23 @@ export default function App() {
   const [modal, setModal] = useState<"guide" | "about" | "camera" | null>(null);
   const [fullscreen, setFullscreen] = useState(false),
     [error, setError] = useState("");
+  const [guideVisible, setGuideVisible] = useState(true);
+  const [guideWidth, setGuideWidth] = useState(() =>
+    Math.min(
+      guideWidthBounds(innerWidth).max,
+      Math.max(guideWidthBounds(innerWidth).min, innerWidth * 0.2),
+    ),
+  );
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const resize = () =>
+      setGuideWidth((w) => {
+        const b = guideWidthBounds(innerWidth);
+        return Math.max(b.min, Math.min(b.max, w));
+      });
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
   const interaction = useRef(createInteraction());
   const tracking = useHandTracking(interaction);
   const trackStop = useRef(tracking.stop);
@@ -154,8 +173,18 @@ export default function App() {
   const previousPointer = useRef({ x: 0, y: 0, time: 0 });
   const pointer = (e: React.PointerEvent<HTMLElement>) => {
     if (interaction.current.source === "camera") return;
-    const x = (e.clientX / innerWidth) * 2 - 1,
-      y = 1 - (e.clientY / innerHeight) * 2,
+    if (controlTarget(e.target)) return;
+    const rect = stage.current?.getBoundingClientRect();
+    if (
+      !rect ||
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    )
+      return;
+    const x = ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      y = 1 - ((e.clientY - rect.top) / rect.height) * 2,
       now = performance.now();
     const prev = previousPointer.current;
     interaction.current.points = [
@@ -178,13 +207,27 @@ export default function App() {
   };
   const controlTarget = (target: EventTarget | null) =>
     target instanceof Element &&
-    Boolean(target.closest("button,a,input,select,dialog,.settings"));
+    Boolean(
+      target.closest(
+        "button,a,input,select,dialog,.settings,.camera-preview,.gesture-guide",
+      ),
+    );
   return (
     <main
       className={`app ${experience ? "experience" : "landing"} ${hidden ? "ui-hidden" : ""}`}
+      style={
+        {
+          "--guide-width": guideVisible ? `${guideWidth}px` : "0px",
+        } as React.CSSProperties
+      }
+      data-guide-visible={guideVisible}
       onPointerMove={pointer}
       onPointerDown={(e) => {
-        if (controlTarget(e.target)) return;
+        if (
+          controlTarget(e.target) ||
+          !stage.current?.contains(e.target as Node)
+        )
+          return;
         pointer(e);
         interaction.current.pressed = true;
         interaction.current.pulse = 1;
@@ -201,13 +244,34 @@ export default function App() {
       }}
     >
       <div className="ambient" />
-      <ParticleField
-        mode={mode}
-        settings={settings}
-        interaction={interaction}
-        landing={!experience}
-        onError={setError}
-      />
+      <div className="experience-workspace">
+        <div className="particle-stage" ref={stage}>
+          <ParticleField
+            mode={mode}
+            settings={settings}
+            interaction={interaction}
+            landing={!experience}
+            onError={setError}
+          />
+        </div>
+        {experience && (
+          <>
+            <CameraPreview
+              stream={tracking.stream}
+              status={tracking.status}
+              onStart={() => setModal("camera")}
+            />
+            {guideVisible && (
+              <GestureGuide
+                width={guideWidth}
+                onWidth={setGuideWidth}
+                onHide={() => setGuideVisible(false)}
+                active={tracking.recognized}
+              />
+            )}
+          </>
+        )}
+      </div>
       <div className="grain" />
       <header className="topbar ui">
         <Brand
@@ -226,6 +290,14 @@ export default function App() {
           </nav>
         ) : (
           <div className="experience-tools">
+            {!guideVisible && (
+              <button
+                className="control-button reopen-guide"
+                onClick={() => setGuideVisible(true)}
+              >
+                显示指南
+              </button>
+            )}
             <span
               className={`camera-state ${tracking.status === "tracking" ? "is-live" : ""}`}
               role="status"

@@ -10,6 +10,7 @@ uniform vec4 modes;
 uniform vec4 handA, handB;
 uniform vec2 handPower;
 uniform float landing;
+uniform vec2 viewExtent;
 varying float tone, alpha;
 const float PI = 3.14159265;
 vec3 form(vec4 s) {
@@ -42,8 +43,8 @@ void main() {
   float rot = -.38 + .11*sin(time*.17);
   p.xy = mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*p.xy;
   p *= spread;
-  vec2 ha = vec2(handA.x*aspect*3.4,handA.y*3.4);
-  vec2 hb = vec2(handB.x*aspect*3.4,handB.y*3.4);
+  vec2 ha = handA.xy*viewExtent;
+  vec2 hb = handB.xy*viewExtent;
   vec2 d = p.xy-ha;
   vec2 e = p.xy-hb;
   float nearA = exp(-dot(d,d)*.65)*handA.z;
@@ -124,6 +125,7 @@ export default function ParticleField(props: Props) {
       aspect: { value: 1 },
       pointScale: { value: 10 },
       landing: { value: 1 },
+      viewExtent: { value: new THREE.Vector2() },
       modes: { value: new THREE.Vector4(1, 0, 0, 0) },
       handA: { value: new THREE.Vector4() },
       handB: { value: new THREE.Vector4() },
@@ -147,11 +149,17 @@ export default function ParticleField(props: Props) {
     const weights = new THREE.Vector4();
     const resize = () => {
       const { width, height } = host.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
       renderer.setSize(width, height);
       camera.aspect = width / height;
-      camera.position.z = 9.7 * Math.max(1, 0.85 / camera.aspect);
+      camera.position.z =
+        (latest.current.landing ? 9.7 : 7.5) *
+        Math.max(1, 0.85 / camera.aspect);
       camera.updateProjectionMatrix();
+      const halfHeight =
+        Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      uniforms.viewExtent.value.set(halfHeight * camera.aspect, halfHeight);
       uniforms.aspect.value = camera.aspect;
       uniforms.pointScale.value = height / 85;
     };

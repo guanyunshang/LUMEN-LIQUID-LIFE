@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { GestureMapper } from "../gestures/interpret";
+import { activeGestures, type GestureId } from "../gestures/activeGestures";
 import type { InteractionState } from "../../types";
 
 export type CameraStatus =
@@ -19,6 +20,8 @@ export function useHandTracking(
   const [status, setStatus] = useState<CameraStatus>("off");
   const [message, setMessage] = useState("");
   const [gesture, setGesture] = useState("");
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [recognized, setRecognized] = useState<GestureId[]>([]);
   const resources = useRef<{
     stream?: MediaStream;
     video?: HTMLVideoElement;
@@ -35,6 +38,8 @@ export function useHandTracking(
     if (r.video) r.video.srcObject = null;
     r.model?.close();
     resources.current = {};
+    setStream(null);
+    setRecognized([]);
     interaction.current.source = "pointer";
     interaction.current.points = [];
     interaction.current.spread = 1;
@@ -72,6 +77,7 @@ export function useHandTracking(
         return;
       }
       resources.current.stream = stream;
+      setStream(stream);
       const video = document.createElement("video");
       video.muted = true;
       video.playsInline = true;
@@ -137,6 +143,10 @@ export function useHandTracking(
               now,
             );
             setStatus(points.length ? "tracking" : "no-hands");
+            const ids = activeGestures(points, interaction.current.spread);
+            setRecognized((previous) =>
+              previous.join() === ids.join() ? previous : ids,
+            );
             const next =
               points.length === 2
                 ? "双手 · 拉开或靠拢"
@@ -187,5 +197,5 @@ export function useHandTracking(
     }
   }, [interaction, release]);
   useEffect(() => release, [release]);
-  return { status, message, gesture, start, stop };
+  return { status, message, gesture, start, stop, stream, recognized };
 }
