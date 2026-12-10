@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Camera, ChevronDown, ChevronUp } from "lucide-react";
 import type { CameraStatus } from "../features/tracking/useHandTracking";
 export default function CameraPreview({
   stream,
   status,
   onStart,
+  collapsed,
+  onCollapsedChange,
 }: {
   stream: MediaStream | null;
   status: CameraStatus;
   onStart: () => void;
+  collapsed: boolean;
+  onCollapsedChange: (collapsed: boolean) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     const element = video.current!;
     element.srcObject = stream;
@@ -35,7 +38,7 @@ export default function CameraPreview({
           className="icon-button"
           aria-label={collapsed ? "展开摄像头预览" : "收起摄像头预览"}
           aria-expanded={!collapsed}
-          onClick={() => setCollapsed((v) => !v)}
+          onClick={() => onCollapsedChange(!collapsed)}
         >
           {collapsed ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>

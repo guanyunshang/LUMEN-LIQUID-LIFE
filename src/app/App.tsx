@@ -103,6 +103,7 @@ export default function App() {
   const [fullscreen, setFullscreen] = useState(false),
     [error, setError] = useState("");
   const [guideVisible, setGuideVisible] = useState(true);
+  const [cameraCollapsed, setCameraCollapsed] = useState(false);
   const [guideWidth, setGuideWidth] = useState(() =>
     Math.min(
       guideWidthBounds(innerWidth).max,
@@ -221,6 +222,7 @@ export default function App() {
         } as React.CSSProperties
       }
       data-guide-visible={guideVisible}
+      data-camera-collapsed={cameraCollapsed}
       onPointerMove={pointer}
       onPointerDown={(e) => {
         if (
@@ -257,6 +259,8 @@ export default function App() {
         {experience && (
           <>
             <CameraPreview
+              collapsed={cameraCollapsed}
+              onCollapsedChange={setCameraCollapsed}
               stream={tracking.stream}
               status={tracking.status}
               onStart={() => setModal("camera")}

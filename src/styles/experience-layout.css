@@ -1,3 +1,11 @@
+.experience {
+  --camera-width: clamp(220px, 20vw, 360px);
+  --camera-space: var(--camera-width);
+  --side-space: max(var(--camera-space), var(--guide-width));
+}
+.experience[data-camera-collapsed="true"] {
+  --camera-space: 0px;
+}
 .experience-workspace {
   position: absolute;
   inset: 0;
@@ -10,11 +18,10 @@
   pointer-events: auto;
 }
 .experience .experience-workspace {
-  --camera-width: clamp(240px, 27vw, 560px);
   --layout-gap: 24px;
-  inset: 120px 24px 85px 12px;
+  inset: 120px 24px 85px;
   display: grid;
-  grid-template-columns: var(--camera-width) minmax(0, 1fr) var(--guide-width);
+  grid-template-columns: var(--side-space) minmax(0, 1fr) var(--side-space);
   gap: var(--layout-gap);
   grid-template-rows: minmax(0, 1fr);
 }
@@ -27,18 +34,15 @@
   min-height: 0;
   margin-bottom: 105px;
 }
-.experience[data-guide-visible="false"] .experience-workspace {
-  grid-template-columns: var(--camera-width) minmax(0, 1fr);
-  column-gap: 24px;
-}
+
 .experience .experience-heading {
   top: 145px;
   z-index: 1;
   max-width: 25vw;
 }
 .experience .bottom-controls {
-  left: calc(12px + clamp(240px, 27vw, 560px) + 24px);
-  right: calc(24px + var(--guide-width) + 24px);
+  left: calc(48px + var(--side-space));
+  right: calc(48px + var(--side-space));
   width: auto;
   transform: none;
   justify-content: center;
@@ -66,7 +70,7 @@
   padding: 0 12px;
 }
 .experience .input-hint {
-  left: calc((100% + clamp(240px, 27vw, 560px) - var(--guide-width)) / 2);
+  left: 50%;
   bottom: 181px;
   font-size: 9px;
   z-index: 1;
@@ -85,7 +89,9 @@
   grid-column: 1;
   grid-row: 1;
   align-self: end;
-  height: 46vh;
+  width: var(--camera-width);
+  max-width: 100%;
+  height: clamp(210px, 29vh, 290px);
   max-height: calc(100% - 185px);
   min-height: 160px;
   overflow: hidden;
@@ -173,9 +179,12 @@
 .camera-preview.collapsed {
   height: 43px;
   min-height: 43px;
-  max-width: 190px;
+  width: 190px;
+  max-width: none;
 }
 .gesture-guide {
+  width: var(--guide-width);
+  justify-self: end;
   grid-column: 3;
   grid-row: 1;
   position: relative;
@@ -317,12 +326,106 @@
 .experience .experience-footer {
   z-index: 3;
 }
-.ui-hidden .experience-workspace {
-  grid-template-columns: var(--camera-width) minmax(0, 1fr) var(--guide-width);
+
+.experience .experience-heading h1 {
+  font-size: 52px;
+  line-height: 1.15;
 }
+.experience .experience-heading h1 span {
+  font-size: 17px;
+}
+.experience .experience-heading > a {
+  font-size: 13px;
+}
+.experience .experience-heading .eyebrow {
+  font-size: 11px;
+}
+.experience .experience-heading p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.experience .camera-state {
+  font-size: 12px;
+}
+.experience .mode-switch {
+  max-width: 650px;
+}
+.experience .mode-switch button > span {
+  font-size: 16px;
+}
+.experience .mode-switch small {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.experience .control-button {
+  font-size: 13px;
+  min-height: 42px;
+}
+.experience .input-hint {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.experience .experience-footer,
+.experience .experience-footer button {
+  font-size: 11px;
+}
+.experience .settings label {
+  font-size: 13px;
+}
+.experience .settings label span,
+.experience .settings button {
+  font-size: 12px;
+}
+.preview-header > span {
+  font-size: 12px;
+}
+.preview-placeholder p {
+  font-size: 14px;
+}
+.preview-placeholder small {
+  font-size: 11px;
+  color: #86a99c;
+}
+.preview-caption {
+  font-size: 10px;
+}
+.guide-heading small {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+.guide-heading h2 {
+  font-size: 20px;
+}
+.guide-intro {
+  font-size: 13px;
+}
+.guide-item > button > span {
+  font-size: 15px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.guide-item small {
+  font-size: 12px;
+  color: #89ae9d;
+}
+.guide-item p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+.guide-item b {
+  font-size: 11px;
+}
+.guide-footnote {
+  font-size: 11px;
+  color: #82a38f;
+}
+.reopen-guide {
+  font-size: 12px;
+}
+
 @media (max-width: 1200px) {
   .experience .mode-switch button > span {
-    font-size: 10px;
+    font-size: 14px;
   }
   .experience .mode-switch button > svg {
     width: 14px;
@@ -341,10 +444,10 @@
     gap: 8px;
   }
   .guide-item > button > span {
-    font-size: 11px;
+    font-size: 14px;
   }
   .experience .input-hint {
-    font-size: 8px;
+    font-size: 11px;
   }
 }
 @media (max-height: 800px) and (min-width: 761px) {
@@ -373,6 +476,7 @@
   .experience .camera-preview {
     grid-column: 1;
     grid-row: 2;
+    width: 100%;
     height: 130px;
     min-height: 0;
     max-height: none;
@@ -505,5 +609,79 @@
   .reopen-guide {
     padding: 0 6px !important;
     font-size: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .experience .experience-heading h1 {
+    font-size: 32px;
+  }
+  .experience .experience-heading h1 span {
+    font-size: 14px;
+  }
+  .experience .experience-heading > a {
+    font-size: 12px;
+  }
+  .experience .experience-heading .eyebrow {
+    font-size: 10px;
+  }
+  .experience .mode-switch button > span {
+    font-size: 12px;
+  }
+  .experience .mode-switch small {
+    font-size: 10px;
+  }
+  .experience .input-hint {
+    font-size: 10px;
+    white-space: normal;
+    text-align: center;
+    width: 95%;
+    line-height: 1.5;
+  }
+  .experience .camera-state {
+    font-size: 10px;
+  }
+  .experience .experience-footer,
+  .experience .experience-footer button {
+    font-size: 9px;
+  }
+  .guide-heading h2 {
+    font-size: 15px;
+  }
+  .guide-heading small {
+    font-size: 8px;
+  }
+  .guide-intro {
+    font-size: 11px;
+  }
+  .guide-item > button > span {
+    font-size: 12px;
+  }
+  .guide-item small {
+    font-size: 10px;
+  }
+  .guide-item p {
+    font-size: 11px;
+  }
+  .guide-item b {
+    font-size: 10px;
+  }
+  .guide-footnote {
+    font-size: 10px;
+  }
+  .preview-header > span {
+    font-size: 11px;
+  }
+  .preview-placeholder p {
+    font-size: 12px;
+  }
+  .preview-placeholder button {
+    font-size: 11px;
+  }
+  .experience .mode-switch button {
+    padding: 10px 4px;
+  }
+  .camera-preview.collapsed {
+    max-width: 100%;
   }
 }
